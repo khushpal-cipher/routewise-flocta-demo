@@ -1,0 +1,194 @@
+{
+  "note": "Illustrative prices, not live. Quality scores are simulated (0-100). Model names are used only for realism.",
+  "models": [
+    {
+      "id": "m-mistral-small",
+      "name": "Mistral Small",
+      "provider": "scaleway",
+      "tier": "economy",
+      "inputPer1M": 0.32,
+      "outputPer1M": 0.95,
+      "latencyMs": 520,
+      "contextWindow": 32768,
+      "euHosted": true,
+      "quality": {
+        "faq": 83,
+        "classification": 79,
+        "extraction": 73,
+        "summarization": 71,
+        "translation": 75,
+        "code_review": 61,
+        "analysis": 56,
+        "contract_check": 51
+      }
+    },
+    {
+      "id": "m-llama-8b",
+      "name": "Llama 3.1 8B",
+      "provider": "aws",
+      "tier": "economy",
+      "inputPer1M": 0.26,
+      "outputPer1M": 0.98,
+      "latencyMs": 640,
+      "contextWindow": 131072,
+      "euHosted": true,
+      "quality": {
+        "faq": 81,
+        "classification": 77,
+        "extraction": 72,
+        "summarization": 69,
+        "translation": 72,
+        "code_review": 58,
+        "analysis": 53,
+        "contract_check": 48
+      }
+    },
+    {
+      "id": "m-phi4-mini",
+      "name": "Phi-4 Mini",
+      "provider": "azure-eu",
+      "tier": "economy",
+      "inputPer1M": 0.22,
+      "outputPer1M": 0.82,
+      "latencyMs": 980,
+      "contextWindow": 131072,
+      "euHosted": true,
+      "quality": {
+        "faq": 78,
+        "classification": 75,
+        "extraction": 69,
+        "summarization": 66,
+        "translation": 68,
+        "code_review": 55,
+        "analysis": 50,
+        "contract_check": 45
+      }
+    },
+    {
+      "id": "m-llama-70b",
+      "name": "Llama 3.3 70B",
+      "provider": "scaleway",
+      "tier": "standard",
+      "inputPer1M": 1.7,
+      "outputPer1M": 1.9,
+      "latencyMs": 1150,
+      "contextWindow": 131072,
+      "euHosted": true,
+      "quality": {
+        "faq": 90,
+        "classification": 88,
+        "extraction": 86,
+        "summarization": 85,
+        "translation": 87,
+        "code_review": 83,
+        "analysis": 79,
+        "contract_check": 74
+      }
+    },
+    {
+      "id": "m-mistral-large",
+      "name": "Mistral Large",
+      "provider": "azure-eu",
+      "tier": "standard",
+      "inputPer1M": 2.9,
+      "outputPer1M": 8.2,
+      "latencyMs": 1380,
+      "contextWindow": 131072,
+      "euHosted": true,
+      "quality": {
+        "faq": 92,
+        "classification": 90,
+        "extraction": 88,
+        "summarization": 88,
+        "translation": 90,
+        "code_review": 86,
+        "analysis": 84,
+        "contract_check": 79
+      }
+    },
+    {
+      "id": "m-qwen-72b",
+      "name": "Qwen 2.5 72B",
+      "provider": "aws",
+      "tier": "standard",
+      "inputPer1M": 2.2,
+      "outputPer1M": 2.4,
+      "latencyMs": 1620,
+      "contextWindow": 131072,
+      "euHosted": true,
+      "quality": {
+        "faq": 89,
+        "classification": 87,
+        "extraction": 85,
+        "summarization": 84,
+        "translation": 91,
+        "code_review": 85,
+        "analysis": 82,
+        "contract_check": 75
+      }
+    },
+    {
+      "id": "m-gpt4o-eu",
+      "name": "GPT-4o (EU)",
+      "provider": "azure-eu",
+      "tier": "frontier",
+      "inputPer1M": 4.4,
+      "outputPer1M": 13.2,
+      "latencyMs": 1900,
+      "contextWindow": 128000,
+      "euHosted": true,
+      "quality": {
+        "faq": 95,
+        "classification": 94,
+        "extraction": 94,
+        "summarization": 94,
+        "translation": 95,
+        "code_review": 93,
+        "analysis": 93,
+        "contract_check": 92
+      }
+    },
+    {
+      "id": "m-claude-eu",
+      "name": "Claude Sonnet (EU)",
+      "provider": "aws",
+      "tier": "frontier",
+      "inputPer1M": 5.1,
+      "outputPer1M": 15.3,
+      "latencyMs": 2350,
+      "contextWindow": 200000,
+      "euHosted": true,
+      "quality": {
+        "faq": 96,
+        "classification": 94,
+        "extraction": 95,
+        "summarization": 95,
+        "translation": 94,
+        "code_review": 95,
+        "analysis": 95,
+        "contract_check": 94
+      }
+    },
+    {
+      "id": "m-gemma-us",
+      "name": "Gemma 2 27B (US)",
+      "provider": "aws",
+      "tier": "standard",
+      "inputPer1M": 1.0,
+      "outputPer1M": 1.2,
+      "latencyMs": 890,
+      "contextWindow": 8192,
+      "euHosted": false,
+      "quality": {
+        "faq": 85,
+        "classification": 84,
+        "extraction": 80,
+        "summarization": 78,
+        "translation": 79,
+        "code_review": 72,
+        "analysis": 68,
+        "contract_check": 60
+      }
+    }
+  ]
+}
