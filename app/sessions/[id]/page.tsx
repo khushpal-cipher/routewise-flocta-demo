@@ -49,7 +49,7 @@ export default function SessionDetail({ params }: { params: { id: string } }) {
                     <span className="text-xs text-slate-500">{m.name}</span>
                     <TierBadge tier={m.tier} />
                     {c.cacheHit && <span className="text-[10px] text-sky-600 bg-sky-50 border border-sky-200 rounded px-1.5 py-0.5">cached</span>}
-                    <span className="ml-auto text-xs text-slate-600">{fmtEur(c.cost, 4)} <span className="text-brand-600">(-{c.savingsPct.toFixed(0)}%)</span></span>
+                    <span className="basis-full sm:basis-auto sm:ml-auto text-xs text-slate-600">{fmtEur(c.cost, 4)} <span className="text-brand-600">(-{c.savingsPct.toFixed(0)}%)</span></span>
                   </div>
                   <p className="mt-1 text-xs text-slate-600">
                     <span className="text-slate-400">Why:</span> {chosenReason}
