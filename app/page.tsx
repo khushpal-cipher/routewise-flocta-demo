@@ -3,6 +3,7 @@ import StatCard from "@/components/StatCard";
 import SpendChart from "@/components/SpendChart";
 import ProviderDonut from "@/components/ProviderDonut";
 import ModelsTabs from "@/components/ModelsTabs";
+import RealActivity from "@/components/RealActivity";
 import TierBadge from "@/components/TierBadge";
 import { calls, daily, fmtEur, fmtInt, fmtTokens, latestCalls, modelById, modelUsage, overviewStats, providerCounts } from "@/lib/data";
 import { TASK_LABELS } from "@/lib/types";
@@ -32,13 +33,14 @@ export default function Overview() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-4 items-start">
         <div className="card p-4 lg:col-span-2">
           <div className="label-xs mb-2">Most-used models</div>
           <ModelsTabs byTier={byTier} />
         </div>
         <div className="card p-4">
           <div className="label-xs mb-2">Live activity</div>
+          <RealActivity />
           <ul className="divide-y divide-slate-100">
             {live.map((c) => {
               const m = modelById.get(c.chosenModelId)!;

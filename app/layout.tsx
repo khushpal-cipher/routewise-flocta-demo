@@ -19,16 +19,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Simulated data. Prices and quality scores are illustrative, sessions are generated. Demo for discussion only.
         </div>
         <header className="bg-white border-b border-slate-200">
-          <div className="max-w-6xl mx-auto px-4 h-14 flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2">
+          <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center sm:gap-6">
+            <Link href="/" className="flex items-center gap-2 h-14">
               <span className="inline-block w-6 h-6 rounded-md bg-brand-600" aria-hidden />
               <span className="font-semibold tracking-tight">RouteWise</span>
               <span className="text-[10px] text-slate-400 border border-slate-200 rounded px-1 py-0.5 ml-1">demo</span>
             </Link>
-            <nav className="flex items-center gap-4 text-sm text-slate-600">
-              <Link href="/" className="hover:text-slate-900">Overview</Link>
-              <Link href="/sessions/" className="hover:text-slate-900">Sessions</Link>
-              <Link href="/compare/" className="hover:text-slate-900">Compare</Link>
+            <nav className="order-last sm:order-none w-[calc(100%+2rem)] sm:w-auto flex text-sm text-slate-600 border-t border-slate-100 sm:border-0 -mx-4 sm:mx-0 px-2 sm:px-0 sm:gap-4">
+              <Link href="/" className="flex-1 sm:flex-none text-center py-3 sm:py-0 hover:text-slate-900">Overview</Link>
+              <Link href="/sessions/" className="flex-1 sm:flex-none text-center py-3 sm:py-0 hover:text-slate-900">Sessions</Link>
+              <Link href="/compare/" className="flex-1 sm:flex-none text-center py-3 sm:py-0 hover:text-slate-900">Compare</Link>
+              <Link href="/try/" className="flex-1 sm:flex-none text-center py-3 sm:py-0 hover:text-slate-900 font-medium text-brand-600">Try a task</Link>
             </nav>
             <span className="ml-auto text-xs text-slate-400 hidden sm:block">1-30 Nov 2026</span>
           </div>
