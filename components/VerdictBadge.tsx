@@ -9,5 +9,5 @@ const styles: Record<Verdict, { cls: string; label: string }> = {
 };
 export default function VerdictBadge({ verdict }: { verdict: Verdict }) {
   const s = styles[verdict];
-  return <span className={`inline-block text-[10px] font-medium border rounded px-1.5 py-0.5 ${s.cls}`}>{s.label}</span>;
+  return <span className={`inline-block whitespace-nowrap text-[10px] font-medium border rounded px-1.5 py-0.5 ${s.cls}`}>{s.label}</span>;
 }

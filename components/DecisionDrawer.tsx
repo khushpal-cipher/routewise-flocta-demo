@@ -30,6 +30,7 @@ export default function DecisionDrawer({ calls, models }: { calls: Call[]; model
   const byId = useMemo(() => new Map(calls.map((c) => [c.id, c])), [calls]);
   const modelById = useMemo(() => new Map(models.map((m) => [m.id, m])), [models]);
   const call = openId ? byId.get(openId) : undefined;
+  useEffect(() => { if (!call) return; const o = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = o; }; }, [call]);
   if (!call) return null;
 
   const chosen = modelById.get(call.chosenModelId)!;
@@ -54,16 +55,16 @@ export default function DecisionDrawer({ calls, models }: { calls: Call[]; model
   ];
 
   return (
-    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 !mt-0" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-slate-900/30" onClick={close} />
-      <div className="absolute right-0 top-0 h-full w-full sm:w-[26rem] bg-white shadow-xl overflow-y-auto">
-        <div className="p-4 border-b border-slate-200 flex items-start justify-between">
+      <div className="absolute right-0 top-0 h-[100dvh] w-full sm:w-[26rem] bg-white shadow-xl overflow-y-auto">
+        <div className="sticky top-0 bg-white z-10 p-4 border-b border-slate-200 flex items-start justify-between">
           <div>
             <div className="label-xs">Router decision</div>
             <div className="font-semibold">{TASK_LABELS[call.taskType]}</div>
             <div className="text-xs text-slate-400">{new Date(call.ts).toUTCString().slice(5, 22)} UTC &middot; {call.id}</div>
           </div>
-          <button onClick={close} className="text-slate-400 hover:text-slate-700 text-lg leading-none px-2" aria-label="Close">&times;</button>
+          <button onClick={close} className="text-slate-500 hover:text-slate-700 text-2xl leading-none w-11 h-11 -mt-2 -mr-2 flex items-center justify-center" aria-label="Close">&times;</button>
         </div>
 
         <div className="p-4 space-y-5">
@@ -95,9 +96,9 @@ export default function DecisionDrawer({ calls, models }: { calls: Call[]; model
                   <button
                     key={c.modelId}
                     onClick={() => setSelected(active && c.verdict !== "chosen" ? null : c.modelId)}
-                    className={`w-full text-left border rounded-lg p-2.5 transition ${active ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-300"}`}
+                    className={`w-full text-left border rounded-lg p-3 sm:p-2.5 transition ${active ? "border-brand-600 ring-1 ring-brand-600" : "border-slate-200 hover:border-slate-300"}`}
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="font-medium text-sm">{m.name}</span>
                       <TierBadge tier={m.tier} />
                       <span className="ml-auto text-xs text-slate-500">{fmtEur(whatIf(m), 4)}</span>

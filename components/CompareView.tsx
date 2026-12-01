@@ -5,19 +5,30 @@ import { Model, TASK_LABELS, TaskType } from "@/lib/types";
 import TierBadge from "./TierBadge";
 import VerdictBadge from "./VerdictBadge";
 import { routeCall, qualityBar } from "@/lib/router";
+import { calls } from "@/lib/data";
 import { fmtEur } from "@/lib/format";
 
 const TASKS = Object.keys(TASK_LABELS) as TaskType[];
-const P = 2000, Q = 400; // canonical medium-risk call
+const P = 2000, Q = 400; // canonical sample call
+
+type Risk = "low" | "med" | "high";
+const RISKS: { id: Risk; label: string; bar: number }[] = [
+  { id: "low", label: "Low", bar: 70 },
+  { id: "med", label: "Medium", bar: 80 },
+  { id: "high", label: "High", bar: 90 },
+];
 
 export default function CompareView({ models }: { models: Model[] }) {
   const [task, setTask] = useState<TaskType>("summarization");
+  const [risk, setRisk] = useState<Risk>("med");
   const { chosen, candidates } = routeCall(
-    { taskType: task, features: { complexity: 3, risk: "med", needsJson: false }, effectivePromptTokens: P, completionTokens: Q },
+    { taskType: task, features: { complexity: 3, risk, needsJson: false }, effectivePromptTokens: P, completionTokens: Q },
     models
   );
   const candById = new Map(candidates.map((c) => [c.modelId, c]));
-  const bar = qualityBar("med");
+  const bar = qualityBar(risk);
+  const usageCounts = new Map<string, number>();
+  for (const c of calls) usageCounts.set(c.chosenModelId, (usageCounts.get(c.chosenModelId) ?? 0) + 1);
   const blended = (m: Model) => (P * m.inputPer1M + Q * m.outputPer1M) / 1_000_000;
   const scatter = models.map((m) => ({
     name: m.name, cost: blended(m), quality: m.quality[task], tier: m.tier,
@@ -31,7 +42,7 @@ export default function CompareView({ models }: { models: Model[] }) {
           <button
             key={t}
             onClick={() => setTask(t)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-full border ${
+            className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-full border ${
               task === t ? "bg-brand-600 text-white border-brand-600" : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
             }`}
           >
@@ -40,7 +51,22 @@ export default function CompareView({ models }: { models: Model[] }) {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] text-slate-400 mr-1">Risk:</span>
+        {RISKS.map((r) => (
+          <button
+            key={r.id}
+            onClick={() => setRisk(r.id)}
+            className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-full border ${
+              risk === r.id ? "bg-amber-500 text-white border-amber-500" : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+            }`}
+          >
+            {r.label} &middot; bar {r.bar}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4 items-start">
         <div className="card p-4">
           <div className="label-xs mb-2">Cost vs quality &middot; {TASK_LABELS[task]}</div>
           <div className="h-64">
@@ -59,7 +85,7 @@ export default function CompareView({ models }: { models: Model[] }) {
               </ScatterChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">Green dot is what the router picked. Amber line is the quality bar for a medium-risk call.</p>
+          <p className="text-[11px] text-slate-400 mt-1">Green dot is what the router picked. Amber line is the quality bar for a {RISKS.find((r) => r.id === risk)!.label.toLowerCase()}-risk call.</p>
         </div>
 
         <div className="card p-4">
@@ -81,8 +107,11 @@ export default function CompareView({ models }: { models: Model[] }) {
                   return (
                     <tr key={m.id} className={`border-b border-slate-50 ${m.id === chosen.id ? "bg-emerald-50/50" : ""}`}>
                       <td className="py-2">
-                        <div className="font-medium text-slate-800 flex items-center gap-1.5">{m.name} <TierBadge tier={m.tier} /></div>
+                        <div className="font-medium text-slate-800 flex flex-wrap items-center gap-x-1.5">{m.name} <TierBadge tier={m.tier} /></div>
                         <div className="text-[11px] text-slate-400 capitalize">{m.provider}</div>
+                        {(usageCounts.get(m.id) ?? 0) === 0 && (
+                          <div className="hidden sm:block text-[10px] text-amber-600 mt-0.5">Not chosen this month &middot; cheaper models passed the bar</div>
+                        )}
                       </td>
                       <td className="py-2 text-right text-slate-600">{fmtEur(blended(m), 4)}</td>
                       <td className="py-2 text-right text-slate-600">{m.quality[task]}</td>
@@ -103,7 +132,7 @@ export default function CompareView({ models }: { models: Model[] }) {
           {candidates.filter((c) => c.verdict !== "chosen").map((c) => {
             const m = models.find((x) => x.id === c.modelId)!;
             return (
-              <li key={c.modelId} className="flex items-start gap-2 text-sm">
+              <li key={c.modelId} className="flex flex-col sm:flex-row items-start gap-1 sm:gap-2 text-sm">
                 <VerdictBadge verdict={c.verdict} />
                 <span><b>{m.name}.</b> <span className="text-slate-600">{c.reason}</span></span>
               </li>
