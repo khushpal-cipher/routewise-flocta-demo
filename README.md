@@ -20,6 +20,21 @@ npx serve out      # or: npm run dev for development
 npm test           # router, pricing and totals tests
 ```
 
+## Try a task: simulated vs REAL
+
+The `/try` page and `app/api/try/route.ts` call real free-tier models.
+
+- **Simulated:** the dashboard data, prices, quality scores, the "router would pick (demo table)" box, and the cost numbers.
+- **REAL:** the answer on `/try`, and which provider gave it (Groq, then Gemini, then NVIDIA as fallback, depending on difficulty). Real runs show in Overview "Live activity" with a REAL tag.
+- Difficulty uses simple keyword rules, not a trained classifier.
+- Saved tries and REAL Live-activity items live in the browser (localStorage) only.
+- Limits (in memory per server instance, best effort): 6 tries per 10 min and 30 per day per IP, 400 per day in total, 700 characters.
+- The NVIDIA fallback was not seen live.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local` and fill in the keys. Names only are in the repo: `GROQ_API_KEY`, `GEMINI_API_KEY`, `NVIDIA_API_KEY`. Without keys the dashboard still works; `/try` just cannot return real answers. The API route needs a server (for example Vercel or `npm run dev`), not a static export.
+
 ## How the router works (7 steps)
 
 1. **Cache** — if a near-identical request was seen recently, serve it from
