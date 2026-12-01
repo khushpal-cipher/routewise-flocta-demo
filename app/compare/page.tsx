@@ -7,7 +7,7 @@ export default function ComparePage() {
       <div>
         <h1 className="text-lg font-semibold">Model comparison</h1>
         <p className="text-sm text-slate-500">
-          For a typical medium-risk call (2,000 tokens in, 400 out). Verdicts come from the same router logic as the dashboard. Quality scores are simulated.
+          Pick a task and a risk level. Verdicts come from the same router logic as the dashboard, for a sample call of 2,000 tokens in, 400 out. Quality scores are simulated.
         </p>
       </div>
       <CompareView models={models} />
