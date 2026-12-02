@@ -3,7 +3,12 @@ import { notFound } from "next/navigation";
 import DecisionDrawer from "@/components/DecisionDrawer";
 import TierBadge from "@/components/TierBadge";
 import StatCard from "@/components/StatCard";
-import { callsOfSession, fmtEur, fmtTokens, modelById, models, sessionById, sessionStats, sessions } from "@/lib/data";
+import StatusChip from "@/components/StatusChip";
+import ProgressBar from "@/components/ProgressBar";
+import CompareSection from "@/components/CompareSection";
+import DataBadge from "@/components/DataBadge";
+import { callsOfSession, floctaAllowlist, fmtEur, fmtInt, fmtTokens, modelById, models, routerAnswerByTask, sessionById, sessionStats, sessions } from "@/lib/data";
+import { taskById } from "@/data/tasks";
 import { TASK_LABELS } from "@/lib/types";
 
 export function generateStaticParams() {
@@ -15,22 +20,36 @@ export default function SessionDetail({ params }: { params: { id: string } }) {
   if (!s) return notFound();
   const st = sessionStats(s);
   const sessionCalls = callsOfSession(s);
+  const task = taskById.get(s.taskId);
+  const record = routerAnswerByTask.get(s.taskId) ?? null;
 
   return (
     <div className="space-y-4">
       <div className="text-sm text-slate-500">
         <Link href="/sessions/" className="hover:underline text-brand-700">&larr; Sessions</Link>
       </div>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-lg font-semibold">{s.id}</h1>
+        <StatusChip status={s.status} />
+        <DataBadge kind="sim" />
         <span className="text-sm text-slate-500">{s.user} &middot; {s.app} &middot; {new Date(s.startedAt).toUTCString().slice(5, 22)} UTC</span>
       </div>
 
+      <div className="card p-4 space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="label-xs">Task</span>
+          <span className="font-medium">{s.taskTitle}</span>
+          <span className="text-xs text-slate-400">{TASK_LABELS[s.category]}</span>
+        </div>
+        <p className="text-sm text-slate-600"><span className="text-slate-400">Outcome: </span>{s.outcome}</p>
+        <div className="max-w-xs"><ProgressBar value={s.progress} /></div>
+      </div>
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard label="Session cost" value={fmtEur(st.cost, 3)} />
-        <StatCard label="On frontier, no router" value={fmtEur(st.baseline, 3)} />
-        <StatCard label="Cheaper modelled" value={`${st.savingsPct.toFixed(1)}%`} green />
-        <StatCard label="Calls" value={String(st.calls.length)} sub={`${st.modelsUsed.length} models used`} />
+        <StatCard label="Session spend" value={fmtEur(st.cost, 3)} sub={`${st.savingsPct.toFixed(1)}% cheaper than one strong default`} green />
+        <StatCard label="Tokens" value={fmtInt(st.tokens)} />
+        <StatCard label="AI usage" value={`${st.aiUsage.calls} calls`} sub={`${st.aiUsage.tierMix.economy} economy · ${st.aiUsage.tierMix.standard} standard · ${st.aiUsage.tierMix.frontier} frontier`} />
+        <StatCard label="Models" value={String(st.modelsUsed.length)} sub={st.modelsUsed.slice(0, 2).map((m) => m.model.name).join(", ")} />
       </div>
 
       <div className="card p-4">
@@ -60,8 +79,19 @@ export default function SessionDetail({ params }: { params: { id: string } }) {
             );
           })}
         </ol>
-        <p className="mt-3 text-[11px] text-slate-400">Tap any call to open the full router decision with the model switcher.</p>
+        <p className="mt-3 text-[11px] text-slate-400">Tap any call to open the full router decision with the model switcher. Reasons are simulated: the Flocta API does not explain its picks.</p>
       </div>
+
+      {task && (
+        <CompareSection
+          taskId={task.id}
+          taskTitle={s.taskTitle}
+          taskPrompt={task.prompt}
+          record={record}
+          allowlist={floctaAllowlist}
+          routerModelId={record?.model ?? null}
+        />
+      )}
 
       <DecisionDrawer calls={sessionCalls} models={models} />
     </div>
