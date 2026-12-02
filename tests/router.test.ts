@@ -32,12 +32,14 @@ test("high-risk contract check picks frontier and explains losers", () => {
 });
 
 test("non-EU model always loses on policy", () => {
+  // the live Flocta catalogue is all-EU; add a fake non-EU model to test the rule
+  const withUs = [...models, { ...models[0], id: "test/us-model", euHosted: false, inputPer1M: 0.001, outputPer1M: 0.001 }];
   const { candidates } = routeCall(
     { taskType: "faq", features: { complexity: 1, risk: "low", needsJson: false }, effectivePromptTokens: 500, completionTokens: 150 },
-    models
+    withUs
   );
-  const gemma = candidates.find((c) => c.modelId === "m-gemma-us")!;
-  assert.equal(gemma.verdict, "policy");
+  const us = candidates.find((c) => c.modelId === "test/us-model")!;
+  assert.equal(us.verdict, "policy");
 });
 
 test("chosen model is the cheapest survivor", () => {
@@ -46,7 +48,6 @@ test("chosen model is the cheapest survivor", () => {
     models
   );
   const passing = candidates.filter((c) => c.verdict === "chosen" || c.verdict === "too_expensive");
-  for (const c of passing) assert.ok(c.estCost >= chosen.id ? c.estCost >= 0 : true);
   const chosenCand = candidates.find((c) => c.modelId === chosen.id)!;
   assert.equal(chosenCand.verdict, "chosen");
   for (const c of passing) if (c.verdict === "too_expensive") assert.ok(c.estCost >= chosenCand.estCost);
