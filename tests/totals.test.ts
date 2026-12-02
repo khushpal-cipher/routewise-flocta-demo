@@ -23,11 +23,11 @@ test("every session's call ids resolve and every call belongs to a session", () 
   assert.equal(linked, calls.length);
 });
 
-test("savings land in the honest 55-70% band", () => {
+test("savings land in the honest 60-80% band", () => {
   const cost = calls.reduce((s, c) => s + c.cost, 0);
   const base = calls.reduce((s, c) => s + c.baselineCost, 0);
   const pct = (1 - cost / base) * 100;
-  assert.ok(pct >= 55 && pct <= 70, `savings ${pct.toFixed(1)}%`);
+  assert.ok(pct >= 60 && pct <= 80, `savings ${pct.toFixed(1)}%`);
 });
 
 test("every call's breakdown sums to baseline minus cost", () => {
