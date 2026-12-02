@@ -2,7 +2,9 @@ import callsJson from "../data/calls.json";
 import sessionsJson from "../data/sessions.json";
 import dailyJson from "../data/daily.json";
 import modelsJson from "../data/models.json";
-import { Call, DayRow, Model, Session, Tier } from "./types";
+import routerAnswersJson from "../data/router-answers.json";
+import allowlistJson from "../data/model-allowlist.json";
+import { Call, DayRow, Model, RouterRecord, Session, Tier } from "./types";
 export { fmtEur, fmtInt, fmtTokens } from "./format";
 import { fmtEur, fmtInt, fmtTokens } from "./format";
 
@@ -10,6 +12,9 @@ export const models: Model[] = (modelsJson as { models: Model[] }).models;
 export const calls: Call[] = callsJson as Call[];
 export const sessions: Session[] = sessionsJson as Session[];
 export const daily: DayRow[] = dailyJson as DayRow[];
+export const routerAnswers: RouterRecord[] = routerAnswersJson as RouterRecord[];
+export const routerAnswerByTask = new Map(routerAnswers.map((r) => [r.taskId, r]));
+export const floctaAllowlist = (allowlistJson as { models: { id: string; label: string; tier: Tier; eurPer1M?: number }[] }).models;
 
 export const modelById = new Map(models.map((m) => [m.id, m]));
 export const sessionById = new Map(sessions.map((s) => [s.id, s]));
@@ -60,17 +65,22 @@ export function latestCalls(n: number): Call[] {
 
 export function sessionStats(s: Session) {
   const cs = callsOfSession(s);
-  let cost = 0, baseline = 0;
+  let cost = 0, baseline = 0, tokens = 0;
   const used = new Map<string, number>();
+  const tierMix: Record<Tier, number> = { economy: 0, standard: 0, frontier: 0 };
   for (const c of cs) {
     cost += c.cost; baseline += c.baselineCost;
+    tokens += c.promptTokens + c.completionTokens;
     used.set(c.chosenModelId, (used.get(c.chosenModelId) ?? 0) + 1);
+    const m = modelById.get(c.chosenModelId);
+    if (m) tierMix[m.tier] += 1;
   }
   return {
-    cost, baseline,
+    cost, baseline, tokens,
     savingsPct: baseline > 0 ? (1 - cost / baseline) * 100 : 0,
     modelsUsed: [...used.entries()].map(([id, n]) => ({ model: modelById.get(id)!, count: n }))
       .sort((a, b) => b.count - a.count),
+    aiUsage: { calls: cs.length, tierMix },
     calls: cs,
   };
 }
