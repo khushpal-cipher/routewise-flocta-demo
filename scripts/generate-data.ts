@@ -4,9 +4,14 @@
  */
 import { writeFileSync } from "node:fs";
 import modelsJson from "../data/models.json";
+import routerAnswersJson from "../data/router-answers.json";
 import { priceCall } from "../lib/pricing";
 import { routeCall } from "../lib/router";
-import { Call, DayRow, Model, Session, TaskType } from "../lib/types";
+import { TASKS } from "../data/tasks";
+import { Call, DayRow, Model, RouterRecord, Session, SessionStatus, TaskType } from "../lib/types";
+
+// REAL router answers recorded from the Flocta staging API (see scripts/record-router.ts).
+const routerByTask = new Map((routerAnswersJson as RouterRecord[]).map((r) => [r.taskId, r]));
 
 const models = (modelsJson as { models: Model[] }).models;
 
@@ -80,9 +85,48 @@ function complexityFor(task: TaskType, promptTokens: number): 1 | 2 | 3 | 4 | 5 
   return Math.min(5, base + extra) as 1 | 2 | 3 | 4 | 5;
 }
 
+const OUTCOME: Record<SessionStatus, Record<string, string[]>> = {
+  done: {
+    faq: ["Customer got the answer and closed the chat", "Reply sent, customer confirmed it worked", "Resolved in one reply"],
+    classification: ["All tickets tagged and routed", "Batch classified, rules updated", "Queue cleared with new labels"],
+    extraction: ["Fields extracted and saved to the sheet", "Invoice data pulled, no errors found", "All names and dates captured"],
+    summarization: ["Summary sent to the team channel", "Two-line summary approved by the manager", "Thread condensed for the weekly report"],
+    translation: ["Translation delivered to the customer", "Email translated and sent", "Reply shipped in both languages"],
+    code_review: ["Fixed the failing test and opened a PR", "Two issues found and patched", "Review posted, author merged the fix"],
+    analysis: ["Report finished with two clear drivers", "Read shared with the team, decision made", "Findings presented, follow-up booked"],
+    contract_check: ["Risk flagged and wording proposed", "Clause rewritten and sent to legal", "Review done, changes accepted"],
+  },
+  open: {
+    faq: ["Draft reply ready, waiting on product input", "Answered, follow-up question still open", "Waiting for the customer to confirm"],
+    classification: ["Half the queue tagged, rest in progress", "New labels proposed, review pending", "Mostly routed, edge cases open"],
+    extraction: ["Most fields captured, two need checking", "Extraction running on the last batch", "Draft ready, totals not verified"],
+    summarization: ["Draft ready, facts being checked", "Summary written, approval pending", "First pass done, trimming now"],
+    translation: ["First draft done, tone review open", "Translated, glossary check pending", "Ready, native review scheduled"],
+    code_review: ["Fix written, one test still failing", "Review posted, author has questions", "Patch ready, CI running"],
+    analysis: ["Numbers checked, write-up in progress", "Draft ready, one data source missing", "Hypotheses listed, tests running"],
+    contract_check: ["Clause marked, counterproposal drafted", "Review started, one point with legal", "Risks listed, wording open"],
+  },
+  stalled: {
+    faq: ["Blocked: no answer in the help center", "Waiting on engineering for a week", "Customer unhappy, no update yet"],
+    classification: ["New category needed, decision pending", "Conflicting labels, no owner", "Queue paused after tooling broke"],
+    extraction: ["Source format changed, parser broken", "Missing data, request unanswered", "Blocked on access to the archive"],
+    summarization: ["Source thread too long, split undecided", "Draft rejected, no new direction", "Paused while priorities shift"],
+    translation: ["Glossary missing, work paused", "Ambiguous source text, no reply", "Reviewer unavailable since last week"],
+    code_review: ["Repro missing, author not responding", "Blocked by a failing CI setup", "Depends on an open migration"],
+    analysis: ["Data access still pending", "Conflicting numbers, no owner", "Paused until quarter close"],
+    contract_check: ["Waiting on external counsel", "Counterparty unresponsive", "Legal review overdue"],
+  },
+};
+
+function outcomeFor(status: SessionStatus, category: string): string {
+  const list = OUTCOME[status][category] ?? ["Work in progress"];
+  return pick(list);
+}
+
 const sessions: Session[] = [];
 const calls: Call[] = [];
 const N_SESSIONS = 300;
+const modelById = new Map(models.map((m) => [m.id, m]));
 
 for (let i = 0; i < N_SESSIONS; i++) {
   // weekday-heavy day in Nov 2026 (1 Nov 2026 is a Sunday)
@@ -97,10 +141,19 @@ for (let i = 0; i < N_SESSIONS; i++) {
   const sid = `s-${String(i + 1).padStart(4, "0")}`;
   const nCalls = 3 + Math.floor(rand() * 8);
   const callIds: string[] = [];
+  const task = pick(TASKS);
+  const rec = routerByTask.get(task.id);
+  // status + progress: ~62% done, ~30% open, ~8% stalled
+  const sr = rand();
+  const status: SessionStatus = sr < 0.62 ? "done" : sr < 0.92 ? "open" : "stalled";
+  const progress = status === "done" ? 100
+    : status === "open" ? 10 + 5 * Math.floor(rand() * 17)
+    : 20 + 5 * Math.floor(rand() * 9);
 
   for (let c = 0; c < nCalls; c++) {
     const ts = new Date(start + c * (60_000 + Math.floor(rand() * 600_000)));
-    const taskType = weighted(TASK_WEIGHTS);
+    // about half the calls belong to the session's main task
+    const taskType = c < Math.ceil(nCalls / 2) ? task.category : weighted(TASK_WEIGHTS);
     const risk = weighted(RISK[taskType]);
     const promptTokens = promptTokensFor(taskType);
     const completionTokens = completionTokensFor(taskType);
@@ -125,6 +178,8 @@ for (let i = 0; i < N_SESSIONS; i++) {
   sessions.push({
     id: sid, user: pick(USERS), app: pick(APPS),
     startedAt: new Date(start).toISOString(), callIds,
+    taskId: task.id, taskTitle: task.title, category: task.category,
+    outcome: outcomeFor(status, task.category), status, progress,
   });
 }
 
