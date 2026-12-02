@@ -1,5 +1,5 @@
 export type Tier = "economy" | "standard" | "frontier";
-export type Provider = "aws" | "scaleway" | "azure-eu";
+export type Provider = "aws" | "scaleway" | "azure-eu" | "mistral" | "melious" | "vertex" | "other";
 export type TaskType =
   | "faq" | "classification" | "extraction" | "summarization"
   | "translation" | "code_review" | "analysis" | "contract_check";
@@ -51,12 +51,36 @@ export interface Call {
   savingsBreakdown: { routing: number; caching: number; compression: number };
 }
 
+export type SessionStatus = "done" | "open" | "stalled";
+
 export interface Session {
   id: string;
   user: string;
   app: string;
   startedAt: string;
   callIds: string[];
+  taskId: string;        // into data/tasks.ts
+  taskTitle: string;
+  category: TaskType;
+  outcome: string;       // one sentence, simulated
+  status: SessionStatus;
+  progress: number;      // 0-100
+}
+
+export interface RouterRecord {
+  taskId: string;
+  recordedAt: string;
+  params: { max_tokens: number; temperature: number; system: string };
+  requestedModel: string;   // "flocta/auto"
+  servedBy: string;         // flocta.served_by (lane name)
+  model: string;            // response model id (catalog id)
+  routingMode: string;
+  fallback: boolean;
+  answer: string;
+  promptTokens: number;
+  completionTokens: number;
+  costEur: number;
+  latencyMs: number;
 }
 
 export interface DayRow {
